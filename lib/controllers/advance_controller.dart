@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:excel/excel.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -33,6 +34,7 @@ class AdvanceController extends GetxController {
     searchResults = advancesNoPaid;
     searchResultsFromAll = advances;
     super.onInit();
+    Future.delayed(Duration(seconds: 1), checkDeadlines);
   }
 
   void searchByTel(String tel) {
@@ -55,21 +57,21 @@ class AdvanceController extends GetxController {
     update(); // refresh GetBuilder
   }
 
-/*Future<List<Advance>> populateDb(String code) async {
-    List<Advance> pdvsconst = [];
-    await db.getAdvances().then((rows) {
-      for (var row in rows!) {
-        pdvsconst.add(Advance.fromMap(row));
-      }
-    });
-    nb = pdvsconst.length;
-    update();
-    return pdvsconst;
-  }*/
   void fetchAdvances() async {
     var data = await dbHelper.getAdvances();
     advances.assignAll(data);
     update();
+  }
+
+  Future<void> refreshStats() async {
+    await loadStats(); // recharge tout
+  }
+
+  // ============================
+  Future<void> loadStats() async {
+    advances.value = await dbHelper.getAdvances();
+    advancesPaids.value = await dbHelper.getAdvancesPaid();
+    advancesNoPaid.value = await dbHelper.getAdvancesNoPaid();
   }
 
   void fetchAdvancesNoPaid() async {
@@ -104,10 +106,6 @@ class AdvanceController extends GetxController {
     fetchAdvancesNoPaid();
   }
 
-  /*void updateAdvancePaid(int id, double amount) async {
-    await dbHelper.updateAdvancePaid(id, amount);
-  }*/
-
   void searchAdvance(String query) {
     if (query.isEmpty) {
       searchResults.assignAll(advances);
@@ -116,41 +114,6 @@ class AdvanceController extends GetxController {
           .assignAll(advances.where((e) => e.name.contains(query)).toList());
     }
   }
-
-/*  void searchAdvanceByDate(DateTime startDate, DateTime endDate) {
-    searchResults.assignAll(
-      advances.where((e) {
-        // Supposons que e.date est de type DateTime
-        return e.date.isAfter(startDate.subtract(const Duration(days: 1))) &&
-            e.date.isBefore(endDate.add(const Duration(days: 1)));
-      }).toList(),
-    );
-  }*/
-
-  // ✅ Applique recherche + filtrage par date
-  /*List<Advance> get filteredAdvances {
-    return advances.where((a) {
-      // filtre texte
-      final matchText = searchQuery.value.isEmpty ||
-          a.name.toLowerCase().contains(searchQuery.value.toLowerCase()) ||
-          a.amount.toString().contains(searchQuery.value);
-
-      // filtre dates
-      final advanceDate = DateTime.tryParse(a.date);
-      final matchDate = (startDate.value == null ||
-              advanceDate!.isAfter(
-                  startDate.value!.subtract(const Duration(days: 1)))) &&
-          (endDate.value == null ||
-              advanceDate!
-                  .isBefore(endDate.value!.add(const Duration(days: 1))));
-
-      return matchText && matchDate;
-    }).toList();
-  }
-
-  void setSearchQuery(String query) {
-    searchQuery.value = query;
-  }*/
 
   void setStartDate(DateTime? date) {
     startDate.value = date;
@@ -226,5 +189,26 @@ class AdvanceController extends GetxController {
 
     Get.snackbar("نجاح ✅", "تم حفظ الملف PDF:\n$filePath",
         snackPosition: SnackPosition.BOTTOM);
+  }
+
+  void checkDeadlines() {
+    final today = DateTime.now();
+
+    for (var adv in advances) {
+      if (adv.deadline != null && adv.deadline!.isNotEmpty) {
+        DateTime limit = DateTime.parse(adv.deadline!);
+
+        if (limit.isBefore(today)) {
+          // 🔔 ALERT
+          Get.snackbar(
+            "تنبيه هام",
+            "لقد تجاوز الدين للعميل ${adv.name} التاريخ النهائي!",
+            colorText: Colors.white,
+            backgroundColor: Colors.red,
+            snackPosition: SnackPosition.TOP,
+          );
+        }
+      }
+    }
   }
 }

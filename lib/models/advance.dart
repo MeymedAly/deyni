@@ -5,6 +5,7 @@ class Advance {
   double amount;
   String date;
   int? paid;
+  String? deadline;
 
   Advance(
       {this.id,
@@ -12,7 +13,8 @@ class Advance {
       required this.tel,
       required this.amount,
       required this.date,
-      required this.paid});
+      required this.paid,
+      this.deadline});
 
   Map<String, dynamic> toMap() {
     return {
@@ -22,6 +24,7 @@ class Advance {
       'amount': amount,
       'date': date,
       'paid': paid,
+      'deadline': deadline,
     };
   }
 
@@ -33,6 +36,7 @@ class Advance {
       amount: map['amount'],
       date: map['date'],
       paid: map['paid'],
+      deadline: map['deadline'],
     );
   }
 }

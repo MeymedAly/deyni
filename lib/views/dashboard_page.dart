@@ -1,6 +1,8 @@
 import 'package:deyni/controllers/advance_controller.dart';
+import 'package:deyni/views/creditors.dart';
 import 'package:deyni/views/historique_page.dart';
 import 'package:deyni/views/home_page.dart';
+import 'package:deyni/views/menu.dart';
 import 'package:deyni/views/paid_home_page.dart';
 import 'package:deyni/views/stats_page.dart';
 import 'package:flutter/material.dart';
@@ -55,17 +57,20 @@ class DashboardPage extends StatelessWidget {
           DashboardCard(
               title: "تاريخي",
               icon: Icons.history,
-              color: Colors.grey,
+              color: const Color.fromARGB(255, 85, 84, 84),
               onTap: () {
                 controller.fetchAdvances();
                 Get.to(() => HistoriquePage());
               }),
           DashboardCard(
-            title: "تقارير",
-            icon: Icons.bar_chart,
-            color: Colors.orange,
-            onTap: () => Get.to(() => Home()),
-          ),
+              title: "تقارير",
+              icon: Icons.bar_chart,
+              color: Colors.orange,
+              onTap: () => Get.to(() => StatsPage())!
+                  .then((_) => controller.refreshStats())
+
+              //Get.to(() => StatsPage()),
+              ),
           DashboardCard(
             title: "الدفع",
             icon: Icons.paid,
@@ -76,8 +81,16 @@ class DashboardPage extends StatelessWidget {
             title: " الإعدادات",
             icon: Icons.settings,
             color: Colors.purple,
-            onTap: () => Get.to(() => Home()),
+            onTap: () => Get.to(() => HistoriquePage()),
           ),
+          DashboardCard(
+              title: "الدائنين",
+              icon: Icons.list,
+              color: Colors.redAccent,
+              onTap: () {
+                controller.fetchAdvancesNoPaid();
+                Get.to(() => SimpleMenu());
+              }),
         ],
       ),
       /*bottomNavigationBar: BottomNavigationBar(
