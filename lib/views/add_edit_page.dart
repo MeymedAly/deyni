@@ -23,7 +23,7 @@ class _AddEditPageState extends State<AddEditPage>
   late TextEditingController amountController;
   late TextEditingController telController;
   late AnimationController _animationController;
-
+  TextEditingController deadlineCtrl = TextEditingController();
   @override
   void initState() {
     super.initState();
@@ -84,6 +84,26 @@ class _AddEditPageState extends State<AddEditPage>
                   validator: (value) =>
                       value!.isEmpty ? 'الرجاء إدخال رقم الهاتف' : null,
                 ),
+                TextField(
+                  controller: deadlineCtrl,
+                  readOnly: true,
+                  decoration: InputDecoration(
+                    labelText: "التاريخ النهائي",
+                    prefixIcon: Icon(Icons.calendar_month),
+                  ),
+                  onTap: () async {
+                    DateTime? picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2030),
+                    );
+                    if (picked != null) {
+                      deadlineCtrl.text =
+                          picked.toIso8601String().substring(0, 10);
+                    }
+                  },
+                ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: amountController,
@@ -116,6 +136,7 @@ class _AddEditPageState extends State<AddEditPage>
                           amount: double.parse(amountController.text),
                           date: now,
                           paid: paid,
+                          deadline: deadlineCtrl.text,
                         ));
                       } else {
                         bool exist =
